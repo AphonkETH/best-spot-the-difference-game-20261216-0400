@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marigold Mirrors — The Twin Plate Atelier</title>
+<style>
+  :root{--ink:#241631;--plum2:#241735;--gold:#f2b64b;--gold2:#ffd98a;--cream:#fff6e3;--teal:#37c8b4;--muted:#cbb9e8}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;color:var(--cream);
+    background:radial-gradient(1100px 520px at 18% -10%,#4a2566 0%,transparent 60%),
+    radial-gradient(900px 500px at 88% -6%,#6b2d4d 0%,transparent 55%),
+    linear-gradient(180deg,#1d122e,#120b1d);
+    font-family:"Avenir Next","Segoe UI",system-ui,sans-serif}
+  #app{height:100%;display:flex;flex-direction:column;padding:10px 16px 8px;gap:8px}
+  #hud{display:flex;align-items:center;gap:12px;min-height:64px}
+  #brand{min-width:250px}
+  #brand h1{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:27px;letter-spacing:.5px;line-height:1;
+    background:linear-gradient(90deg,var(--gold2),var(--gold) 55%,#e8895a);-webkit-background-clip:text;background-clip:text;color:transparent}
+  #plateName{margin-top:4px;font-size:13.5px;color:var(--muted);letter-spacing:.4px}
+  #plateName b{color:var(--cream)}
+  #remaining{margin:0 auto;text-align:center;background:linear-gradient(180deg,#fff8e8,#ffe3ae);
+    color:#4a2408;border:3px solid var(--gold);border-radius:999px;padding:4px 30px 6px;
+    box-shadow:0 6px 22px rgba(242,182,75,.35),inset 0 1px 0 #fff}
+  #remaining .num{font-size:34px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+  #remaining .lbl{font-size:11px;font-weight:800;letter-spacing:3px}
+  .stat{text-align:center;min-width:78px;background:rgba(255,246,227,.07);border:1px solid rgba(255,217,138,.35);
+    border-radius:14px;padding:5px 10px 6px}
+  .stat .v{font-size:21px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+  .stat .k{font-size:10px;letter-spacing:2.2px;color:var(--muted);font-weight:700}
+  #streakStat .v{color:var(--gold2)}
+  .btn{cursor:pointer;border:1px solid rgba(255,217,138,.55);background:linear-gradient(180deg,#3a2456,#2a1844);
+    color:var(--cream);border-radius:14px;padding:10px 14px;font-size:14px;font-weight:800;letter-spacing:.3px;
+    box-shadow:0 4px 14px rgba(0,0,0,.35);transition:transform .08s,filter .12s}
+  .btn:hover{filter:brightness(1.18)} .btn:active{transform:translateY(1px) scale(.98)}
+  .btn:disabled{opacity:.38;cursor:default;filter:grayscale(.6)}
+  .btn.gold{background:linear-gradient(180deg,#ffd98a,#f2a93b);color:#4a2408;border-color:#ffe9bb}
+  #timerWrap{display:flex;align-items:center;gap:10px}
+  #timerBarOuter{flex:1;height:12px;border-radius:999px;background:rgba(255,246,227,.12);
+    border:1px solid rgba(255,217,138,.35);overflow:hidden}
+  #timerBar{height:100%;width:100%;border-radius:999px;
+    background:linear-gradient(90deg,var(--teal),#8fe3a8 55%,var(--gold));transition:width .25s linear}
+  #timerBar.low{background:linear-gradient(90deg,#e84d6f,#f28a4b)}
+  #timerText{font-weight:900;font-size:17px;min-width:52px;text-align:right;font-variant-numeric:tabular-nums}
+  #foundDots{display:flex;gap:5px;align-items:center}
+  .dot{width:13px;height:13px;border-radius:50%;border:2px solid rgba(255,217,138,.7)}
+  .dot.on{background:var(--gold);box-shadow:0 0 8px rgba(242,182,75,.8)}
+  #panels{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:16px;min-height:0;align-items:center}
+  .frame{position:relative;background:linear-gradient(160deg,#f7e3b5,#caa15e 45%,#8a6530);
+    padding:9px;border-radius:18px;box-shadow:0 18px 44px rgba(0,0,0,.55),inset 0 1px 0 #fff8}
+  .frame .tag{position:absolute;top:-11px;left:20px;z-index:3;background:var(--plum2);color:var(--gold2);
+    border:1px solid var(--gold);border-radius:999px;padding:2px 14px;font-size:11.5px;font-weight:900;letter-spacing:2.5px}
+  canvas.panel{display:block;width:100%;height:auto;border-radius:10px;cursor:crosshair;background:#222}
+  #strip{display:flex;align-items:center;gap:10px;min-height:40px}
+  #message{flex:1;font-size:15.5px;font-weight:700;color:var(--gold2);text-shadow:0 2px 8px rgba(0,0,0,.5)}
+  #keys{font-size:12px;color:var(--muted)}
+  kbd{background:#31204e;border:1px solid #5b4390;border-bottom-width:3px;border-radius:5px;padding:0 5px;font-family:inherit}
+  .overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:20;
+    background:rgba(13,7,24,.72);backdrop-filter:blur(3px)}
+  .overlay.show{display:flex}
+  .card{background:linear-gradient(170deg,#2d1b47,#1c112f);border:2px solid var(--gold);border-radius:24px;
+    box-shadow:0 30px 80px rgba(0,0,0,.7);padding:24px 30px;max-width:1060px;width:min(1060px,94vw);
+    max-height:95vh;overflow:auto;text-align:center}
+  .card h2{margin:0;font-family:Georgia,serif;font-size:44px;line-height:1.05;
+    background:linear-gradient(90deg,var(--gold2),var(--gold),#e8895a);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .card .sub{color:var(--muted);margin:8px 0 4px;font-size:16px}
+  .card .how{font-size:15px;margin:10px auto 4px;max-width:780px;line-height:1.5}
+  .modes{display:flex;gap:10px;justify-content:center;margin:14px 0 4px;flex-wrap:wrap}
+  .mode{cursor:pointer;border:2px solid rgba(255,217,138,.4);background:rgba(255,246,227,.06);
+    border-radius:16px;padding:10px 18px;min-width:200px;text-align:left;color:var(--cream)}
+  .mode b{font-size:17px;display:block}
+  .mode span{font-size:12.5px;color:var(--muted);line-height:1.35;display:block;margin-top:2px}
+  .mode.sel{border-color:var(--gold);background:rgba(242,182,75,.16);box-shadow:0 0 0 1px var(--gold),0 8px 22px rgba(0,0,0,.4)}
+  #plateGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0 8px}
+  .plateCard{cursor:pointer;border:2px solid rgba(255,217,138,.35);border-radius:16px;overflow:hidden;
+    background:#1a1029;text-align:left;padding:0;color:var(--cream);transition:transform .1s,border-color .1s}
+  .plateCard:hover{transform:translateY(-3px);border-color:var(--gold)}
+  .plateCard canvas{display:block;width:100%;height:auto}
+  .plateCard .meta{padding:7px 11px 9px}
+  .plateCard .meta b{font-size:14.5px;display:block;font-family:Georgia,serif}
+  .plateCard .meta span{font-size:11.5px;color:var(--muted)}
+  .plateCard .stars{color:var(--gold);letter-spacing:2px;font-size:13px}
+  .bigStars{font-size:54px;letter-spacing:10px;color:var(--gold);text-shadow:0 6px 24px rgba(242,182,75,.45);margin:6px 0}
+  .resultGrid{display:flex;gap:12px;justify-content:center;margin:14px 0;flex-wrap:wrap}
+  .resultGrid .stat{min-width:110px;padding:10px 14px}
+  .resultGrid .stat .v{font-size:26px}
+  .rowBtns{display:flex;gap:12px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+  .rowBtns .btn{font-size:16px;padding:13px 26px;border-radius:16px}
+  #status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  @media (max-width:900px){#brand{min-width:0}#brand h1{font-size:20px}.stat{min-width:60px}#keys{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div id="brand">
+      <h1>Marigold Mirrors</h1>
+      <div id="plateName">The Twin Plate Atelier</div>
+    </div>
+    <div id="remaining" aria-label="differences remaining"><span class="num" id="remainNum">12</span> <span class="lbl">LEFT</span></div>
+    <div class="stat"><div class="v" id="scoreVal">0</div><div class="k">SCORE</div></div>
+    <div class="stat" id="streakStat"><div class="v" id="streakVal">×1</div><div class="k">STREAK</div></div>
+    <button class="btn gold" id="hintBtn">💡 Hint <span id="hintCost">−150</span></button>
+    <button class="btn" id="zoomBtn" title="Magnifier (Z)">🔍</button>
+    <button class="btn" id="soundBtn" title="Sound on/off">🔊</button>
+    <button class="btn" id="pauseBtn" title="Pause (P)">⏸</button>
+    <button class="btn" id="mapBtn" title="Plate map">🗺 Plates</button>
+  </header>
+  <div id="timerWrap">
+    <div id="foundDots" aria-hidden="true"></div>
+    <div id="timerBarOuter"><div id="timerBar"></div></div>
+    <div id="timerText">4:00</div>
+  </div>
+  <main id="panels">
+    <div class="frame"><span class="tag">PLATE A · ORIGINAL</span>
+      <canvas class="panel" id="panelA" width="760" height="600" aria-label="Original picture. Click a difference."></canvas></div>
+    <div class="frame"><span class="tag">PLATE B · THE MIRROR</span>
+      <canvas class="panel" id="panelB" width="760" height="600" aria-label="Mirrored picture with differences. Click a difference."></canvas></div>
+  </main>
+  <footer id="strip">
+    <div id="message">Two plates, almost twins. Click every place where the mirror lies.</div>
+    <div id="keys"><kbd>H</kbd> hint · <kbd>Z</kbd> magnifier · <kbd>P</kbd> pause · <kbd>←↑↓→</kbd> reticle · <kbd>Enter</kbd> mark</div>
+  </footer>
+</div>
+
+<div class="overlay" id="titleOverlay">
+  <div class="card">
+    <h2>Marigold Mirrors</h2>
+    <p class="sub">The Twin Plate Atelier — twelve painted plates, each with a lying mirror.</p>
+    <p class="how">Study <b>Plate A</b> against <b>Plate B</b> and click every difference on either picture.
+      Colours shift, lanterns go dark, small things vanish or appear. Chain finds for a streak multiplier,
+      spend score on hints, and beware: a wrong click costs time.</p>
+    <div class="modes" id="modeRow"></div>
+    <div id="plateGrid"></div>
+    <div class="rowBtns"><button class="btn gold" id="playBtn">▶&nbsp; Open the first plate</button></div>
+    <p class="sub" style="font-size:12.5px">Keyboard: H hint · Z magnifier · P pause · arrows + Enter to mark without a mouse. Progress is saved on this device.</p>
+  </div>
+</div>
+
+<div class="overlay" id="endOverlay">
+  <div class="card" style="max-width:640px">
+    <h2 id="endTitle">Plate complete!</h2>
+    <div class="bigStars" id="endStars">★★★</div>
+    <p class="sub" id="endSub"></p>
+    <div class="resultGrid" id="endStats"></div>
+    <div class="rowBtns">
+      <button class="btn" id="replayBtn">↺ Replay plate</button>
+      <button class="btn" id="endMapBtn">🗺 Plate map</button>
+      <button class="btn gold" id="nextBtn">Next plate →</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="pauseOverlay">
+  <div class="card" style="max-width:460px">
+    <h2>Paused</h2>
+    <p class="sub">The mirror waits. No peeking — the plates are covered.</p>
+    <div class="rowBtns">
+      <button class="btn gold" id="resumeBtn">▶ Resume</button>
+      <button class="btn" id="pauseMapBtn">🗺 Plate map</button>
+    </div>
+  </div>
+</div>
+
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
