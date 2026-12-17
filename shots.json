@@ -1,6 +1,6 @@
 [
-  { "name": "1-cover.jpg", "query": "?shot=cover&plate=0" },
-  { "name": "2-night-market.jpg", "query": "?shot=scene&plate=1" },
-  { "name": "3-plate-map.jpg", "query": "?shot=map&plate=0" },
-  { "name": "4-plate-complete.jpg", "query": "?shot=win&plate=7" }
+  { "name": "1-garden.jpg", "query": "?shot=garden" },
+  { "name": "2-bakery.jpg", "query": "?shot=bakery" },
+  { "name": "3-harbor.jpg", "query": "?shot=harbor" },
+  { "name": "4-library.jpg", "query": "?shot=library" }
 ]

@@ -2,11 +2,11 @@
 // game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
 // modules, no library and no network request), and the program hands it in. It copies game/ and
 // screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Marigold Mirrors, a
-// spot-the-difference game of twelve painted twin plates, with a plate map,
-// three difficulty modes, streak scoring, hints, a magnifier and synthesized sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// judge reads, with the vendored make.fun library. A starting point, not a winner: Moth & Moonlight, a twin-picture spot-the-difference
+// mystery: six hand-painted procedural scenes (moonlit garden, bakery, harbor, library, mountain
+// camp, rainy market), 52 registered differences, found markers on both panels, a big remaining
+// counter, hints, streak scoring, stars, keyboard ring play and WebAudio chimes. Screenshots in
+// screenshots/ are staged real mid-game states (first by name is the cover).
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
@@ -21,41 +21,6 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-
-// Marigold Mirrors hand-in checks, run before anything is copied so a broken
-// entry fails with a clear message instead of a half-written output folder.
-const gameDir = join(here, 'game');
-const indexPath = join(gameDir, 'index.html');
-if (!existsSync(indexPath)) {
-  throw new Error(`Marigold Mirrors: game/index.html is missing (looked at ${indexPath}); the game cannot be handed in without its entry page.`);
-}
-const countGameFiles = (dir: string): number =>
-  readdirSync(dir, { withFileTypes: true }).reduce(
-    (total, entry) => total + (entry.isDirectory() ? countGameFiles(join(dir, entry.name)) : 1),
-    0,
-  );
-const gameFileCount = countGameFiles(gameDir);
-const screenshotsDir = join(here, 'screenshots');
-const screenshotNames = existsSync(screenshotsDir)
-  ? readdirSync(screenshotsDir, { withFileTypes: true })
-      .filter((entry) => entry.isFile() && !entry.name.startsWith('.'))
-      .map((entry) => entry.name)
-      .sort()
-  : [];
-if (screenshotNames.length < 3 || screenshotNames.length > 4) {
-  throw new Error(
-    `Marigold Mirrors: screenshots/ must hold 3 or 4 images (found ${screenshotNames.length}: ${screenshotNames.join(', ') || 'none'}); fix the screenshots before handing in.`,
-  );
-}
-for (const name of screenshotNames) {
-  const bytes = lstatSync(join(screenshotsDir, name)).size;
-  if (bytes === 0) {
-    throw new Error(`Marigold Mirrors: screenshots/${name} is empty (0 bytes); replace it with a real PNG or JPEG screenshot.`);
-  }
-}
-console.log(
-  `Marigold Mirrors: handing in ${gameFileCount} game file(s) and ${screenshotNames.length} screenshot(s) (${screenshotNames.join(', ')}) to ${out}.`,
-);
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
@@ -74,10 +39,10 @@ const caps: DossierCaps = {
   game_path_max_bytes: 1000,
 };
 try {
-  const dossier = buildDossier(out, caps);
-  writeFileSync(join(out, 'dossier.json'), dossier);
-  const dossierBytes = Buffer.byteLength(dossier);
-  console.log(`Marigold Mirrors: dossier.json written (${dossierBytes.toLocaleString('en-US')} bytes) alongside game/ and screenshots/.`);
+  writeFileSync(
+    join(out, 'dossier.json'),
+    buildDossier(out, caps),
+  );
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
